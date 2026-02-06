@@ -1,0 +1,37 @@
+name: symfony_prestashop
+volumes:
+  db_data: {}
+services:
+  db: 
+    image: mariadb:10.8.5
+    container_name: symfony_prestashop_db
+    restart: unless-stopped
+    ports: ["27400:3306"]
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: db_symfony_prestashop
+      MYSQL_USER: user_symfony
+      MYSQL_PASSWORD: azerty
+    networks:
+      - prestashop_network
+  prestashop:
+    container_name: prestashop_web
+    image: prestashop/prestashop:latest
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - 9100:80
+    environment:
+      DB_SERVER: symfony_prestashop_db
+      DB_NAME: db_symfony_prestashop
+      DB_USER: user_symfony
+      DB_PASSWD: azerty
+    networks:
+      - prestashop_network
+    volumes:
+      - ./app:/var/www/html
+networks:
+    prestashop_network:
